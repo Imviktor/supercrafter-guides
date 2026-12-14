@@ -14,13 +14,12 @@
 <section id="bows"><h2>Arcos: dónde gastar currency</h2><div class="scroll"><table><thead><tr><th>Nivel orientativo</th><th>Base</th><th>Decisión</th></tr></thead><tbody><tr><td>11</td><td>Warden Bow</td><td>Buscar mejora barata</td></tr><tr><td>16</td><td>Recurve Bow</td><td>Transición a Poison</td></tr><tr><td>22 / 28</td><td>Composite / Dualstring</td><td>Solo si mejora tu arma</td></tr><tr><td>33</td><td>Cultist Bow</td><td>Físico + caos</td></tr><tr><td>39</td><td>Slivertongue</td><td>Comprar únicamente si barato</td></tr><tr><td>50</td><td>Tribal Bow</td><td>Buscar implícito +1 Poison en 1.0</td></tr><tr><td>59</td><td>Adherent Bow</td><td>Comparar físico + caos</td></tr><tr><td>60–75</td><td>Rare de daño alto</td><td>Inversión principal para avanzar al Atlas</td></tr></tbody></table></div><small>Niveles de bases de referencia anteriores al lanzamiento; comprueba requisitos e implícitos en juego.</small><h3>Objetivos de presupuesto</h3><div class="scroll"><table><tr><th>Presupuesto</th><th>Objetivo pDPS aproximado</th><th>Cuándo</th></tr><tr><td>1–3 Ex</td><td>110–130</td><td>39–45 si necesitas daño</td></tr><tr><td>5–10 Ex</td><td>155–205</td><td>50–59</td></tr><tr><td>10–20 Ex</td><td>200–250</td><td>60–65</td></tr><tr><td>1 Divine</td><td>300–360+</td><td>65–75, si mercado lo permite</td></tr></table></div><p class="warning">No son precios ni mínimos garantizados. No gastes toda una Divine si hay una mejora barata suficiente. Comprueba el nivel requerido, no item level.</p><h3>Trade</h3><p>Bow → Rare → Required level ≤ tu nivel → Physical DPS (empieza por 200 al llegar a mapas) → precio máximo. Busca daño físico local, físico plano, caos plano, niveles de Projectile Skills y/o acumulación adicional. No exijas todos a la vez. Compara velocidad y daño medio, no solo pDPS.</p><a href="https://www.pathofexile.com/trade2" target="_blank" rel="noopener">Abrir Trade</a></section>
 <section id="compare"><h2>Comparador de arcos</h2><div class="grid" id="bowInputs"></div><div class="tile"><div class="muted">Variación del índice de Poison a stacks máximos</div><div class="metric" id="delta">—</div><small>Índice = (daño físico medio + caos medio) × stacks. No es DPS real; omite magnitud, gemas, críticos, daño de otras piezas, aplicación y uptime. No representa Necrotic Poison.</small></div></section>
 <section id="gear"><h2>Equipo y crafting</h2><div class="scroll"><table><tr><th>Slot</th><th>Prioridades</th></tr><tr><td>Bow</td><td>Daño físico local %, físico añadido, caos añadido si procede, niveles.</td></tr><tr><td>Quiver</td><td>Daño con bow skills, físico añadido, niveles de proyectiles.</td></tr><tr><td>Rings / Gloves</td><td>Físico plano, vida, resistencias; Mana Leech en una pieza si falta maná.</td></tr><tr><td>Boots</td><td>Movement Speed, vida, resistencias.</td></tr><tr><td>Body / Helmet</td><td>Vida/resistencias primero; Evasion y Deflection. Considerar EV/ES cuando el árbol y atributos lo justifiquen.</td></tr><tr><td>Amulet / Belt</td><td>Vida, resistencias, atributos; niveles de skills y Spirit según necesidad.</td></tr><tr><td>Jewels</td><td>Poison Magnitude, Faster Poison; Sapphire con 2% Mana on Kill si es necesario.</td></tr></table></div><p>Crafting de campaña: base actual → Transmutation/Augmentation → Regal solo si merece la pena → Iron Runes si el arma va a durar. Evita gastar Exalted en una base que sustituirás pronto.</p><div class="grid"><div class="tile"><b>Snakebite</b><p>Stack adicional; single target.</p></div><div class="tile"><b>Plaguefinger</b><p>Permite aprovechar daño elemental en Poison. Cambia las prioridades del arma.</p></div><div class="tile"><b>Slivertongue</b><p>Puente opcional; referencia histórica hasta T15, no garantía 1.0.</p></div><div class="tile"><b>Corpsewade / Voltaxic Rift</b><p>Opciones de clear temprano o escalado posterior, no compras obligatorias.</p></div></div></section>
-<section id="trade-crafting"><h2>Trade &amp; Crafting</h2>
-<p class="muted">Filtros de búsqueda de equipamiento. Configuración pendiente de revisión.</p>
-<div id="trade-filters" class="grid">
-<div class="tile" id="trade-group-base"><h3>Base</h3><div class="scroll"><table><thead><tr><th>Stat</th><th>Weight</th><th>Min</th><th>Max</th></tr></thead><tbody></tbody></table></div><p class="muted">Sin datos todavía.</p></div>
-<div class="tile" id="trade-group-prefixes"><h3>Prefixes</h3><div class="scroll"><table><thead><tr><th>Stat</th><th>Weight</th><th>Min</th><th>Max</th></tr></thead><tbody></tbody></table></div><p class="muted">Sin datos todavía.</p></div>
-<div class="tile" id="trade-group-suffixes"><h3>Suffixes</h3><div class="scroll"><table><thead><tr><th>Stat</th><th>Weight</th><th>Min</th><th>Max</th></tr></thead><tbody></tbody></table></div><p class="muted">Sin datos todavía.</p></div>
-</div>
+<section id="trade-crafting"><h2>Trade &amp; Crafting · Rings</h2>
+<p class="muted">Configura los cinco grupos de búsqueda de anillos. Cada grupo activo debe cumplir su propio mínimo.</p>
+<div class="row"><label>Liga <input id="ring-league" value="Conquerors of Wraeclast"></label><label>Item level mínimo <input id="ring-ilvl" type="number" min="0" max="100" value="75" style="width:95px"></label></div>
+<div id="ring-groups"></div>
+<div class="row" style="margin-top:16px"><button id="ring-search" type="button">Search in Trade ↗</button><button id="ring-reset" type="button">Reset Defaults</button><span id="ring-status" role="status"></span></div>
+<small>Rare rings · Securable. Los huecos libres representan potencial de crafting, no modificadores garantizados. Los pesos iniciales reproducen la búsqueda validada.</small>
 </section>
 <section id="quests"><h2>Campaña y recompensas permanentes</h2><p>Lista práctica parcial de actos conocidos, según fuentes disponibles. No se presupone que los antiguos Interludes sigan existiendo. Comprueba el mapa y los iconos de recompensa permanente.</p><div id="questList"></div><div class="warning">Actos 5 y 6: ruta, bosses y ubicación de recompensas aún no verificadas en la fuente de campaña. Consulta <a href="https://poexile.com/campaign/" target="_blank" rel="noopener">PoExile</a> y el juego. No saltarse las recompensas permanentes nuevas.</div></section>
 <section id="filter"><h2>Loot filter y vendedores</h2><p>FilterBlade: Ranger · Bows · Quivers · Evasion Rating · AR/EV · EV/ES. Desactiva Two Hand Maces y armas ajenas. Vendor Rares Act1/Act2/Later y Vendor Magics Act1 según selección previa. Regular durante campaña; Semi-Strict en mapas si mantiene las bases relevantes.</p><p>Mostrar currency, gemas uncut, runas, sockets, botas, joyería rara y arcos blancos/azules de nivel adecuado.</p><p>La regex de vendedores está siempre disponible en el panel superior.</p><p><a href="https://www.filterblade.xyz/Profile?name=Llarold&game=Poe2" target="_blank" rel="noopener">Filtro del autor</a> · <a href="https://www.filterblade.xyz/?game=Poe2" target="_blank" rel="noopener">NeverSink / FilterBlade</a>. Comprueba versión 1.0 en juego.</p></section>
@@ -80,4 +79,133 @@ $('copyRegex').onclick=async()=>{try{await navigator.clipboard.writeText($('rege
 $('export').onclick=()=>{const a=document.createElement('a');const u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=u;a.download='poison-dayone-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('import').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!data||typeof data!=='object'||Array.isArray(data))throw Error();state=data;save();location.reload()}catch(err){$('storageStatus').textContent='No se ha podido importar ese JSON.'}};
 $('reset').onclick=()=>{if(confirm('¿Borrar todo el progreso local?')){state={};save();location.reload()}};
+</script><script>
+(() => {
+  const root = document.getElementById('trade-crafting');
+  const storageKey = 'supercrafter-ring-trade-v1';
+  const damage = [
+    ['Added Lightning Damage', 'explicit.stat_1754445556', 25, 1],
+    ['Added Cold Damage', 'explicit.stat_4067062424', 22, 1.10],
+    ['Added Fire Damage', 'explicit.stat_1573130764', 23, 1.08],
+    ['Added Physical Damage', 'explicit.stat_3032590688', 15, 1.66]
+  ];
+  const resistance = [
+    ['Cold Resistance', 'explicit.stat_4220027924', 35, .714],
+    ['Fire Resistance', 'explicit.stat_3372524247', 35, .714],
+    ['Lightning Resistance', 'explicit.stat_1671376347', 35, .714],
+    ['All Elemental Resistances', 'explicit.stat_2901986750', 12, 2.14],
+    ['Chaos Resistance', 'explicit.stat_2923486259', 30, .833]
+  ];
+  const bases = [
+    resistance[1], resistance[0], resistance[2], resistance[3], resistance[4],
+    ['Increased Rarity of Items Found', 'explicit.stat_3917489142']
+  ].map(([label,id],i) => ({label,id:id.replace('explicit.','implicit.'),enabled:i!==4,min:null,max:null,weight:null}));
+  const rows = (items,weighted) => items.map(([label,id,min,weight]) => ({label,id,enabled:true,min,max:null,weight:weighted?weight:null}));
+  const group = (name,type,min,filters) => ({name,type,min,max:null,enabled:true,filters});
+  const defaults = () => ({league:'Conquerors of Wraeclast',ilvl:75,groups:[
+    group('Base','count',1,structuredClone(bases)),
+    group('Prefixes','weight2',50,rows([...damage,['Empty Prefix Modifiers','pseudo.pseudo_number_of_empty_prefix_mods',1,25]],true)),
+    group('Suffixes','weight2',75,rows([...resistance,['Empty Suffix Modifiers','pseudo.pseudo_number_of_empty_suffix_mods',1,25]],true)),
+    group('Prefix Validation','count',1,rows(damage,false)),
+    group('Suffix Validation','count',2,rows(resistance,false))
+  ]});
+  let config = defaults();
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved && Array.isArray(saved.groups) && saved.groups.length===5 &&
+        saved.groups.every((g,i)=>g.type===config.groups[i].type && Array.isArray(g.filters) &&
+          g.filters.length===config.groups[i].filters.length &&
+          g.filters.every((f,j)=>f.id===config.groups[i].filters[j].id))) config=saved;
+  } catch {}
+  const status = root.querySelector('#ring-status');
+  const save = () => { try {localStorage.setItem(storageKey,JSON.stringify(config));} catch {status.textContent='No se ha podido guardar la configuración local.';} };
+  const make = (tag,text) => {const e=document.createElement(tag); if(text!==undefined)e.textContent=text; return e;};
+  function number(value,change,label,step='any') {
+    const input=make('input'); input.type='number'; input.step=step; input.value=value??'';
+    input.setAttribute('aria-label',label); input.style.width='90px';
+    input.addEventListener('input',()=>{change(input.value===''?null:input.valueAsNumber);save();});
+    return input;
+  }
+  function check(value,change,label) {
+    const input=make('input');input.type='checkbox';input.checked=value;input.setAttribute('aria-label',label);
+    input.addEventListener('change',()=>{change(input.checked);save();});return input;
+  }
+  function render() {
+    const league=root.querySelector('#ring-league'), ilvl=root.querySelector('#ring-ilvl');
+    league.value=config.league;ilvl.value=config.ilvl??'';
+    league.oninput=()=>{config.league=league.value;save();};
+    ilvl.oninput=()=>{config.ilvl=ilvl.value===''?null:ilvl.valueAsNumber;save();};
+    const target=root.querySelector('#ring-groups');target.replaceChildren();
+    config.groups.forEach(g=>{
+      const tile=make('div');tile.className='tile';tile.style.marginTop='12px';
+      const header=make('div');header.className='row';
+      const label=make('label');label.className='row';
+      label.append(check(g.enabled,v=>g.enabled=v,'Activar '+g.name),make('strong',g.name+' — '+(g.type==='count'?'Count':'Weighted Sum v2')));
+      header.append(label);
+      for(const field of ['min','max']){
+        const l=make('label',field==='min'?'Min ':'Max ');
+        l.append(number(g[field],v=>g[field]=v,g.name+' '+field,g.type==='count'?'1':'any'));header.append(l);
+      }
+      tile.append(header);
+      const scroll=make('div');scroll.className='scroll';const table=make('table');
+      const head=make('thead'), tr=make('tr');
+      for(const name of ['Active','Stat',...(g.type==='weight2'?['Weight']:[]),'Min','Max'])tr.append(make('th',name));
+      head.append(tr);table.append(head);
+      const body=make('tbody');
+      g.filters.forEach(f=>{
+        const row=make('tr'), active=make('td');active.append(check(f.enabled,v=>f.enabled=v,g.name+' '+f.label));
+        row.append(active,make('td',f.label));
+        for(const field of [...(g.type==='weight2'?['weight']:[]),'min','max']){
+          const cell=make('td');cell.append(number(f[field],v=>f[field]=v,g.name+' '+f.label+' '+field));row.append(cell);
+        }
+        body.append(row);
+      });
+      table.append(body);scroll.append(table);tile.append(scroll);target.append(tile);
+    });
+  }
+  function bounds(obj,weighted=false) {
+    const value={};
+    for(const key of ['min','max',...(weighted?['weight']:[])]) {
+      if(obj[key]!=null){if(!Number.isFinite(obj[key]))throw Error('Valor numérico no válido.');value[key]=obj[key];}
+    }
+    if(value.min!=null&&value.max!=null&&value.min>value.max)throw Error('El mínimo supera al máximo.');
+    return value;
+  }
+  function query() {
+    const stats=config.groups.filter(g=>g.enabled).map(g=>{
+      const filters=g.filters.filter(f=>f.enabled).map(f=>{
+        const value=bounds(f,g.type==='weight2');
+        if(g.type==='weight2'&&value.weight==null)throw Error('Falta el peso de '+f.label);
+        return Object.keys(value).length?{id:f.id,value}:{id:f.id};
+      });
+      if(!filters.length)throw Error('El grupo '+g.name+' no tiene modificadores activos.');
+      const value=bounds(g);
+      if(g.type==='count'&&(value.min>filters.length||value.min<0||!Number.isInteger(value.min??0)||!Number.isInteger(value.max??0)))throw Error('Count no válido en '+g.name);
+      return {type:g.type,filters,value};
+    });
+    const filters={category:{option:'accessory.ring'},rarity:{option:'rare'}};
+    if(config.ilvl!=null){if(!Number.isInteger(config.ilvl)||config.ilvl<0||config.ilvl>100)throw Error('Item level no válido.');filters.ilvl={min:config.ilvl};}
+    return {status:{option:'securable'},stats,filters:{type_filters:{filters}}};
+  }
+  async function url() {
+    if(!config.league.trim())throw Error('Introduce la liga.');
+    const data=new TextEncoder().encode(JSON.stringify(query()));
+    const compressed=await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+    let binary='';for(const byte of new Uint8Array(compressed))binary+=String.fromCharCode(byte);
+    const token=btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    return 'https://www.pathofexile.com/trade2/search/poe2/'+encodeURIComponent(config.league.trim())+'/'+token;
+  }
+  root.querySelector('#ring-search').onclick=async()=>{
+    status.textContent='';
+    const tab=window.open('about:blank','_blank');
+    if(tab)tab.opener=null;
+    try {
+      const link=await url();
+      if(tab)tab.location.href=link;
+      else {const a=make('a','Abrir búsqueda en Trade');a.href=link;a.target='_blank';a.rel='noopener';status.replaceChildren(a);}
+    } catch(e){if(tab)tab.close();status.textContent=e.message;}
+  };
+  root.querySelector('#ring-reset').onclick=()=>{config=defaults();save();render();status.textContent='Valores iniciales restaurados.';};
+  render();
+})();
 </script></body></html>
