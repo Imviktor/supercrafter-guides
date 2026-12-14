@@ -9,24 +9,24 @@
     ['Added Physical Damage', 'explicit.stat_3032590688', 15, 1.66]
   ];
   const resistance = [
-    ['Cold Resistance', 'explicit.stat_4220027924', 35, .714],
-    ['Fire Resistance', 'explicit.stat_3372524247', 35, .714],
-    ['Lightning Resistance', 'explicit.stat_1671376347', 35, .714],
-    ['All Elemental Resistances', 'explicit.stat_2901986750', 12, 2.14],
-    ['Chaos Resistance', 'explicit.stat_2923486259', 30, .833]
+    ['Cold Resistance', 'explicit.stat_4220027924', 30, 1],
+    ['Fire Resistance', 'explicit.stat_3372524247', 30, 1],
+    ['Lightning Resistance', 'explicit.stat_1671376347', 30, 1],
+    ['All Elemental Resistances', 'explicit.stat_2901986750', 10, 3],
+    ['Chaos Resistance', 'explicit.stat_2923486259', 30, 1]
   ];
   const bases = [
     resistance[1], resistance[0], resistance[2], resistance[3], resistance[4],
     ['Increased Rarity of Items Found', 'explicit.stat_3917489142']
-  ].map(([label,id],i) => ({label,id:id.replace('explicit.','implicit.'),enabled:i!==4,min:null,max:null,weight:null}));
+  ].map(([label,id],i) => ({label,id:id.replace('explicit.','implicit.'),enabled:i!==4,min:i<3?20:null,max:null,weight:null}));
   const rows = (items,weighted) => items.map(([label,id,min,weight]) => ({label,id,enabled:true,min,max:null,weight:weighted?weight:null}));
   const group = (name,type,min,filters) => ({name,type,min,max:null,enabled:true,filters});
   const defaults = () => ({league:'Conquerors of Wraeclast',ilvl:75,groups:[
     group('Base','count',1,structuredClone(bases)),
     group('Prefixes','weight2',50,rows([...damage,['Empty Prefix Modifiers','pseudo.pseudo_number_of_empty_prefix_mods',1,25]],true)),
-    group('Suffixes','weight2',75,rows([...resistance,['Empty Suffix Modifiers','pseudo.pseudo_number_of_empty_suffix_mods',1,25]],true)),
+    group('Suffixes','weight2',60,rows([...resistance,['Empty Suffix Modifiers','pseudo.pseudo_number_of_empty_suffix_mods',1,30]],true)),
     group('Prefix Validation','count',1,rows(damage,false)),
-    group('Suffix Validation','count',2,rows(resistance,false))
+    group('Suffix Validation','count',1,rows(resistance,false))
   ]});
   let config = defaults();
   try {
