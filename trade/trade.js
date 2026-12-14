@@ -21,7 +21,7 @@
   ].map(([label,id],i) => ({label,id:id.replace('explicit.','implicit.'),enabled:i!==4,min:i<3?20:null,max:null,weight:null}));
   const rows = (items,weighted) => items.map(([label,id,min,weight]) => ({label,id,enabled:true,min,max:null,weight:weighted?weight:null}));
   const group = (name,type,min,filters) => ({name,type,min,max:null,enabled:true,filters});
-  const defaults = () => ({league:'Conquerors of Wraeclast',ilvl:65,groups:[
+  const defaults = () => ({quality:100,league:'Conquerors of Wraeclast',ilvl:65,groups:[
     group('Base','count',1,structuredClone(bases)),
     group('Prefixes','weight2',45,rows([...damage,['Empty Prefix Modifiers','pseudo.pseudo_number_of_empty_prefix_mods',1,25]],true)),
     group('Suffixes','weight2',60,rows([...resistance,['Empty Suffix Modifiers','pseudo.pseudo_number_of_empty_suffix_mods',1,30]],true)),
@@ -42,14 +42,34 @@
   function number(value,change,label,step='any') {
     const input=make('input'); input.type='number'; input.step=step; input.value=value??'';
     input.setAttribute('aria-label',label); input.style.width='90px';
-    input.addEventListener('input',()=>{change(input.value===''?null:input.valueAsNumber);save();});
+    input.addEventListener('input',()=>{change(input.value===''?null:input.valueAsNumber);save();updatePreview();});
     return input;
   }
   function check(value,change,label) {
     const input=make('input');input.type='checkbox';input.checked=value;input.setAttribute('aria-label',label);
     input.addEventListener('change',()=>{change(input.checked);save();});return input;
   }
+  function updatePreview() {
+    const quality = config.quality ?? 100;
+    root.querySelector('#quality').value=quality;
+    root.querySelector('#quality-value').textContent=quality+'%';
+    const target=root.querySelector('#quality-preview'); target.replaceChildren();
+    const entries=[['Prefix Weighted Sum',config.groups[1].min],['Suffix Weighted Sum',config.groups[2].min],...config.groups[1].filters.filter(f=>!f.id.startsWith('pseudo.')).map(f=>[f.label,f.min]),...config.groups[2].filters.filter(f=>!f.id.startsWith('pseudo.')).map(f=>[f.label,f.min])];
+    for(const [label,value] of entries){const line=make('div');line.className='spread';line.append(make('span',label),make('strong',value??'—'));target.append(line);}
+  }
+  function applyQuality(quality) {
+    const base=defaults();
+    config.quality=quality;
+    for(const i of [1,2,3,4]){
+      const group=config.groups[i], reference=base.groups[i];
+      if(i<3)group.min=Math.round(reference.min*quality/100);
+      group.filters.forEach((f,j)=>{if(!f.id.startsWith('pseudo.'))f.min=Math.round(reference.filters[j].min*quality/100);});
+    }
+    save();render();
+  }
+  root.querySelector('#quality').oninput=e=>applyQuality(Number(e.target.value));
   function render() {
+    updatePreview();
     const league=root.querySelector('#ring-league'), ilvl=root.querySelector('#ring-ilvl');
     league.value=config.league;ilvl.value=config.ilvl??'';
     league.oninput=()=>{config.league=league.value;save();};
