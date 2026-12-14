@@ -1,19 +1,19 @@
 
 (() => {
   const root = document.getElementById('trade-crafting');
-  const storageKey = 'supercrafter-ring-trade-v1';
+  const storageKey = 'supercrafter-ring-trade-v2';
   const damage = [
-    ['Added Lightning Damage', 'explicit.stat_1754445556', 25, 1],
-    ['Added Cold Damage', 'explicit.stat_4067062424', 22, 1.10],
-    ['Added Fire Damage', 'explicit.stat_1573130764', 23, 1.08],
-    ['Added Physical Damage', 'explicit.stat_3032590688', 15, 1.66]
+    ['Added Lightning Damage', 'explicit.stat_1754445556', 20, 1],
+    ['Added Cold Damage', 'explicit.stat_4067062424', 18, 1.10],
+    ['Added Fire Damage', 'explicit.stat_1573130764', 19, 1.08],
+    ['Added Physical Damage', 'explicit.stat_3032590688', 12, 1.66]
   ];
   const resistance = [
-    ['Cold Resistance', 'explicit.stat_4220027924', 30, 1],
-    ['Fire Resistance', 'explicit.stat_3372524247', 30, 1],
-    ['Lightning Resistance', 'explicit.stat_1671376347', 30, 1],
-    ['All Elemental Resistances', 'explicit.stat_2901986750', 10, 3],
-    ['Chaos Resistance', 'explicit.stat_2923486259', 30, 1]
+    ['Cold Resistance', 'explicit.stat_4220027924', 25, 1],
+    ['Fire Resistance', 'explicit.stat_3372524247', 25, 1],
+    ['Lightning Resistance', 'explicit.stat_1671376347', 25, 1],
+    ['All Elemental Resistances', 'explicit.stat_2901986750', 9, 3],
+    ['Chaos Resistance', 'explicit.stat_2923486259', 25, 1]
   ];
   const bases = [
     resistance[1], resistance[0], resistance[2], resistance[3], resistance[4],
@@ -21,9 +21,9 @@
   ].map(([label,id],i) => ({label,id:id.replace('explicit.','implicit.'),enabled:i!==4,min:i<3?20:null,max:null,weight:null}));
   const rows = (items,weighted) => items.map(([label,id,min,weight]) => ({label,id,enabled:true,min,max:null,weight:weighted?weight:null}));
   const group = (name,type,min,filters) => ({name,type,min,max:null,enabled:true,filters});
-  const defaults = () => ({league:'Conquerors of Wraeclast',ilvl:75,groups:[
+  const defaults = () => ({league:'Conquerors of Wraeclast',ilvl:65,groups:[
     group('Base','count',1,structuredClone(bases)),
-    group('Prefixes','weight2',50,rows([...damage,['Empty Prefix Modifiers','pseudo.pseudo_number_of_empty_prefix_mods',1,25]],true)),
+    group('Prefixes','weight2',45,rows([...damage,['Empty Prefix Modifiers','pseudo.pseudo_number_of_empty_prefix_mods',1,25]],true)),
     group('Suffixes','weight2',60,rows([...resistance,['Empty Suffix Modifiers','pseudo.pseudo_number_of_empty_suffix_mods',1,30]],true)),
     group('Prefix Validation','count',1,rows(damage,false)),
     group('Suffix Validation','count',1,rows(resistance,false))
