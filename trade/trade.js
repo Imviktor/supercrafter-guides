@@ -1,7 +1,7 @@
 
 (() => {
   const root = document.getElementById('trade-crafting');
-  const storageKey = 'supercrafter-ring-trade-v2';
+  const storageKey = 'supercrafter-ring-trade-v3';
   const damage = [
     ['Added Lightning Damage', 'explicit.stat_1754445556', 20, 1],
     ['Added Cold Damage', 'explicit.stat_4067062424', 18, 1.10],
@@ -21,17 +21,30 @@
   ].map(([label,id],i) => ({label,id:id.replace('explicit.','implicit.'),enabled:i!==4,min:i<3?20:null,max:null,weight:null}));
   const rows = (items,weighted) => items.map(([label,id,min,weight]) => ({label,id,enabled:true,min,max:null,weight:weighted?weight:null}));
   const group = (name,type,min,filters) => ({name,type,min,max:null,enabled:true,filters});
-  const defaults = () => ({quality:100,league:'Conquerors of Wraeclast',ilvl:65,groups:[
+  const defaults = () => ({quality:100,perfect:false,league:'Conquerors of Wraeclast',ilvl:75,groups:[
     group('Base','count',1,structuredClone(bases)),
-    group('Prefixes','weight2',45,rows([...damage,['Empty Prefix Modifiers','pseudo.pseudo_number_of_empty_prefix_mods',1,25]],true)),
-    group('Suffixes','weight2',60,rows([...resistance,['Empty Suffix Modifiers','pseudo.pseudo_number_of_empty_suffix_mods',1,30]],true)),
-    group('Prefix Validation','count',1,rows(damage,false)),
-    group('Suffix Validation','count',1,rows(resistance,false))
+    group('Prefixes','weight2',50,rows([...damage,['Empty Prefix Modifiers','pseudo.pseudo_number_of_empty_prefix_mods',1,25]],true)),
+    group('Suffixes','weight2',50,rows([...resistance,['Empty Suffix Modifiers','pseudo.pseudo_number_of_empty_suffix_mods',1,25]],true)),
+    group('Real modifiers','weight2',75,rows([...damage,...resistance],true))
   ]});
+  // Prefix endpoints are 68% and 92% of perfect average damage.
+  // Suffix endpoints are the agreed individual ranges.
+  const ranges=[[25.5,34.5,37.5],[20.74,28.06,30.5],[25.16,34.04,37],[17.34,23.46,25.5],[26,43,45],[26,43,45],[26,43,45],[9,14,16],[16,25,27]];
+  const ids=[...damage,...resistance].map(x=>x[1]);
+  function scale(c,quality,perfect=false){
+    c.quality=quality;c.perfect=perfect;
+    for(const g of c.groups.slice(1)) for(const f of g.filters){
+      if(f.id.startsWith('pseudo.')){f.min=1;f.weight=25;continue;}
+      const [lo,hi,max]=ranges[ids.indexOf(f.id)];
+      const ref=perfect?max:lo+(hi-lo)*(quality-80)/40;
+      f.min=Math.floor(ref);f.weight=25/ref;
+    }
+  }
   let config = defaults();
+  scale(config,100);
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved && Array.isArray(saved.groups) && saved.groups.length===5 &&
+    if (saved && Array.isArray(saved.groups) && saved.groups.length===4 &&
         saved.groups.every((g,i)=>g.type===config.groups[i].type && Array.isArray(g.filters) &&
           g.filters.length===config.groups[i].filters.length &&
           g.filters.every((f,j)=>f.id===config.groups[i].filters[j].id))) config=saved;
@@ -52,22 +65,14 @@
   function updatePreview() {
     const quality = config.quality ?? 100;
     root.querySelector('#quality').value=quality;
-    root.querySelector('#quality-value').textContent=quality+'%';
+    root.querySelector('#quality-value').textContent=config.perfect?'Perfect Max':quality+'%';
     const target=root.querySelector('#quality-preview'); target.replaceChildren();
-    const entries=[['Prefix Weighted Sum',config.groups[1].min],['Suffix Weighted Sum',config.groups[2].min],...config.groups[1].filters.filter(f=>!f.id.startsWith('pseudo.')).map(f=>[f.label,f.min]),...config.groups[2].filters.filter(f=>!f.id.startsWith('pseudo.')).map(f=>[f.label,f.min])];
+    const entries=[['Prefix Weighted Sum',config.groups[1].min],['Suffix Weighted Sum',config.groups[2].min],['Real modifiers',config.groups[3].min],...config.groups[1].filters.filter(f=>!f.id.startsWith('pseudo.')).map(f=>[f.label,f.min]),...config.groups[2].filters.filter(f=>!f.id.startsWith('pseudo.')).map(f=>[f.label,f.min])];
     for(const [label,value] of entries){const line=make('div');line.className='spread';line.append(make('span',label),make('strong',value??'—'));target.append(line);}
   }
-  function applyQuality(quality) {
-    const base=defaults();
-    config.quality=quality;
-    for(const i of [1,2,3,4]){
-      const group=config.groups[i], reference=base.groups[i];
-      if(i<3)group.min=Math.round(reference.min*quality/100);
-      group.filters.forEach((f,j)=>{if(!f.id.startsWith('pseudo.'))f.min=Math.round(reference.filters[j].min*quality/100);});
-    }
-    save();render();
-  }
+  function applyQuality(quality,perfect=false) {scale(config,quality,perfect);save();render();}
   root.querySelector('#quality').oninput=e=>applyQuality(Number(e.target.value));
+  root.querySelector('#perfect-max').onclick=()=>applyQuality(config.quality,!config.perfect);
   function render() {
     updatePreview();
     const league=root.querySelector('#ring-league'), ilvl=root.querySelector('#ring-ilvl');
@@ -75,7 +80,7 @@
     league.oninput=()=>{config.league=league.value;save();};
     ilvl.oninput=()=>{config.ilvl=ilvl.value===''?null:ilvl.valueAsNumber;save();};
     const target=root.querySelector('#ring-groups');target.replaceChildren();
-    config.groups.slice(0,3).forEach((g,index)=>{
+    config.groups.forEach((g,index)=>{
       const tile=make('div');tile.className='tile';tile.style.marginTop='12px';
       const header=make('div');header.className='row';
       const label=make('label');label.className='row';
@@ -100,28 +105,6 @@
         body.append(row);
       });
       table.append(body);scroll.append(table);tile.append(scroll);
-      if(index>0){
-        const validation=config.groups[index+2];
-        const detail=make('details');detail.className='validation';
-        detail.append(make('summary','Real modifier validation'));
-        const controls=make('div');controls.className='row';
-        const enabled=make('label','Active ');enabled.append(check(validation.enabled,v=>validation.enabled=v,validation.name));controls.append(enabled);
-        for(const field of ['min','max']){
-          const label=make('label',field==='min'?'Minimum real modifiers ':'Maximum ');
-          label.append(number(validation[field],v=>validation[field]=v,validation.name+' '+field,'1'));controls.append(label);
-        }
-        detail.append(controls);
-        const t=make('table'),h=make('thead'),hr=make('tr');
-        for(const name of ['Active','Stat','Min','Max'])hr.append(make('th',name));
-        h.append(hr);t.append(h);const b=make('tbody');
-        validation.filters.forEach(f=>{
-          const row=make('tr'),active=make('td');active.append(check(f.enabled,v=>f.enabled=v,validation.name+' '+f.label));
-          row.append(active,make('td',f.label));
-          for(const field of ['min','max']){const c=make('td');c.append(number(f[field],v=>f[field]=v,validation.name+' '+f.label+' '+field));row.append(c);}
-          b.append(row);
-        });
-        t.append(b);const wrap=make('div');wrap.className='scroll';wrap.append(t);detail.append(wrap);tile.append(detail);
-      }
       target.append(tile);
     });
   }
@@ -167,6 +150,8 @@
       else {const a=make('a','Abrir búsqueda en Trade');a.href=link;a.target='_blank';a.rel='noopener';status.replaceChildren(a);}
     } catch(e){if(tab)tab.close();status.textContent=e.message;}
   };
-  root.querySelector('#ring-reset').onclick=()=>{config=defaults();save();render();status.textContent='Valores iniciales restaurados.';};
+  root.querySelector('#ring-reset').onclick=()=>{config=defaults();scale(config,100);save();render();status.textContent='Valores iniciales restaurados.';};
+  const preset=new URLSearchParams(location.search).get('quality');
+  if(['80','90','100','110','120','perfect'].includes(preset))scale(config,preset==='perfect'?120:Number(preset),preset==='perfect');
   render();
 })();
