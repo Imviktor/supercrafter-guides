@@ -1,7 +1,7 @@
 
 (() => {
   const root = document.getElementById('trade-crafting');
-  const storageKey = 'supercrafter-ring-trade-v3';
+  const storageKey = 'supercrafter-ring-trade-v4';
   const damage = [
     ['Added Lightning Damage', 'explicit.stat_1754445556', 20, 1],
     ['Added Cold Damage', 'explicit.stat_4067062424', 18, 1.10],
@@ -23,9 +23,8 @@
   const group = (name,type,min,filters) => ({name,type,min,max:null,enabled:true,filters});
   const defaults = () => ({quality:100,perfect:false,league:'Conquerors of Wraeclast',ilvl:75,groups:[
     group('Base','count',1,structuredClone(bases)),
-    group('Prefixes','weight2',50,rows([...damage,['Empty Prefix Modifiers','pseudo.pseudo_number_of_empty_prefix_mods',1,25]],true)),
-    group('Suffixes','weight2',50,rows([...resistance,['Empty Suffix Modifiers','pseudo.pseudo_number_of_empty_suffix_mods',1,25]],true)),
-    group('Real modifiers','weight2',75,rows([...damage,...resistance],true))
+    group('Real modifiers','count',3,rows([...damage,...resistance],false)),
+    group('Empty modifiers','count',1,rows([['Empty Prefix Modifiers','pseudo.pseudo_number_of_empty_prefix_mods',1],['Empty Suffix Modifiers','pseudo.pseudo_number_of_empty_suffix_mods',1]],false))
   ]});
   // Prefix endpoints are 68% and 92% of perfect average damage.
   // Suffix endpoints are the agreed individual ranges.
@@ -33,18 +32,17 @@
   const ids=[...damage,...resistance].map(x=>x[1]);
   function scale(c,quality,perfect=false){
     c.quality=quality;c.perfect=perfect;
-    for(const g of c.groups.slice(1)) for(const f of g.filters){
-      if(f.id.startsWith('pseudo.')){f.min=1;f.weight=25;continue;}
+    for(const g of c.groups.slice(1,2)) for(const f of g.filters){
       const [lo,hi,max]=ranges[ids.indexOf(f.id)];
       const ref=perfect?max:lo+(hi-lo)*(quality-80)/40;
-      f.min=Math.floor(ref);f.weight=25/ref;
+      f.min=Math.floor(ref+1e-9);
     }
   }
   let config = defaults();
   scale(config,100);
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved && Array.isArray(saved.groups) && saved.groups.length===4 &&
+    if (saved && Array.isArray(saved.groups) && saved.groups.length===3 &&
         saved.groups.every((g,i)=>g.type===config.groups[i].type && Array.isArray(g.filters) &&
           g.filters.length===config.groups[i].filters.length &&
           g.filters.every((f,j)=>f.id===config.groups[i].filters[j].id))) config=saved;
@@ -67,7 +65,7 @@
     root.querySelector('#quality').value=quality;
     root.querySelector('#quality-value').textContent=config.perfect?'Perfect Max':quality+'%';
     const target=root.querySelector('#quality-preview'); target.replaceChildren();
-    const entries=[['Prefix Weighted Sum',config.groups[1].min],['Suffix Weighted Sum',config.groups[2].min],['Real modifiers',config.groups[3].min],...config.groups[1].filters.filter(f=>!f.id.startsWith('pseudo.')).map(f=>[f.label,f.min]),...config.groups[2].filters.filter(f=>!f.id.startsWith('pseudo.')).map(f=>[f.label,f.min])];
+    const entries=[['Real modifiers (Count)',config.groups[1].min],['Empty modifiers (Count)',config.groups[2].min],...config.groups[1].filters.map(f=>[f.label,f.min])];
     for(const [label,value] of entries){const line=make('div');line.className='spread';line.append(make('span',label),make('strong',value??'—'));target.append(line);}
   }
   function applyQuality(quality,perfect=false) {scale(config,quality,perfect);save();render();}
