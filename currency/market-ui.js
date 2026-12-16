@@ -1,4 +1,5 @@
-import { currencies, names, cheapestPrice, money, directRates } from './market.js';
+import { currencies, names, cheapestPrice, money, directRates } from './market.js?v=4';
+import { fetchSnapshot, snapshotPatch } from './market-feed.js?v=1';
 
 // Market snapshot (Ex per unit), 16 Dec 2026 06:00 UTC, PoE2 MultiTool.
 // Hints only: do not populate market state or participate in calculations.
@@ -59,4 +60,42 @@ export function mountPrices(body, getMarket, onChange) {
       }
     }
   };
+}
+
+
+// The refresh button runs on both pages and imports the same snapshot into localStorage.
+export function mountMarketRefresh(getMarket, onImport) {
+  const button = el('refresh-prices'), status = el('feed-status');
+  const describe = () => {
+    const quote = getMarket().quote;
+    if (!quote) { status.textContent = 'Sin cotización importada. Los precios siguen siendo manuales.'; return; }
+    const age = Math.max(0, Math.floor((Date.now() - Date.parse(quote.asOf)) / 60000));
+    const date = new Date(quote.asOf).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+    const ageText = age >= 60 ? Math.floor(age / 60) + ' h ' + age % 60 + ' min' : age + ' min';
+    const missing = quote.missing.map(id => currencies.find(c => c.id === id)?.name ?? id);
+    status.textContent = 'PoE2Scout · ' + quote.league + ' · datos de ' + date + ' (hace ' + ageText + ').' +
+      (age >= 120 ? ' ⚠ Datos de más de 2 horas.' : '') +
+      (missing.length ? ' Sin actualizar: ' + missing.join(', ') + '.' : '') +
+      (quote.edited ? ' Con ajustes manuales posteriores.' : '');
+  };
+  let busy = false;
+  button.onclick = async () => {
+    if (busy) return;
+    busy = true; button.disabled = true;
+    button.textContent = 'Cargando precios…';
+    status.textContent = 'Consultando el último snapshot disponible…';
+    try {
+      const snapshot = await fetchSnapshot();
+      onImport(snapshotPatch(snapshot, getMarket()));
+      describe();
+    } catch (error) {
+      describe();
+      status.textContent = 'No se han modificado los precios. ' +
+        (error instanceof Error ? error.message : 'Error al consultar el mercado.') + ' ' + status.textContent;
+    } finally {
+      busy = false; button.disabled = false; button.textContent = 'Actualizar precios';
+    }
+  };
+  describe();
+  return { refresh: () => { if (!busy) describe(); } };
 }

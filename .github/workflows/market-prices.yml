@@ -1,0 +1,39 @@
+name: Update currency prices
+on:
+  schedule:
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/market-prices.yml'
+      - 'scripts/update-market.mjs'
+permissions:
+  contents: write
+concurrency:
+  group: market-prices
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch latest hourly PoE2Scout snapshot
+        run: node scripts/update-market.mjs "$RUNNER_TEMP/market-snapshot.json"
+      - name: Publish only changed snapshots
+        run: |
+          git fetch origin market-data
+          git worktree add --detach "$RUNNER_TEMP/market-data" FETCH_HEAD
+          cd "$RUNNER_TEMP/market-data"
+          # Never replace more recent data if the upstream serves an older cached response.
+          python3 -c 'import json,sys; old,new=[json.load(open(p)) for p in sys.argv[1:]]; sys.exit(1 if old["league"] == new["league"] and old["asOf"] > new["asOf"] else 0)' market-snapshot.json "$RUNNER_TEMP/market-snapshot.json"
+          cp "$RUNNER_TEMP/market-snapshot.json" market-snapshot.json
+          if git diff --quiet -- market-snapshot.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add market-snapshot.json
+          git commit -m "Update PoE2Scout hourly prices"
+          git push origin HEAD:market-data

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crafting Comparator | SuperCrafter</title><link rel="stylesheet" href="../trade/trade.css?v=5"><link rel="stylesheet" href="crafting.css?v=1"><script type="module" src="crafting.js?v=2"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crafting Comparator | SuperCrafter</title><link rel="stylesheet" href="../trade/trade.css?v=5"><link rel="stylesheet" href="crafting.css?v=2"><script type="module" src="crafting.js?v=3"></script></head>
 <body>
 <aside><div class="brand">SUPERCRAFTER / GUIDES</div><h3>Builds</h3><a href="../index.html">Poison Pathfinder</a><h3>Tools</h3><a href="../index.html#compare">Bow Comparator</a><a href="../currency/index.html">Currency Comparator</a><div class="nav-group">Trade &amp; Crafting</div><a href="../trade/rings.html">Rings</a><a class="current" aria-current="page" href="index.html">Crafting Comparator</a></aside>
 <main>
@@ -21,8 +21,11 @@
 <section class="tile currency-section" id="currency-prices">
 <div class="section-heading"><h2>Crafting Currency Prices</h2><a href="../currency/index.html">Currency Comparator ↗</a></div>
 <p class="muted">Precios por unidad compartidos con Currency Comparator. Las casillas vacías significan precio desconocido.</p>
+<div class="market-refresh"><button type="button" class="primary" id="refresh-prices">Actualizar precios</button><span class="muted" id="feed-status" role="status" aria-live="polite"></span></div>
+<p class="muted">Importa la última referencia por hora de <a href="https://poe2scout.com/" target="_blank" rel="noopener">PoE2Scout</a> en Exalted y reemplaza los precios disponibles y ratios de referencia. No son ofertas en directo ni ratios de compra/venta separados; los campos siguen siendo editables. El Omen se mantiene manual.</p>
 <div class="scroll"><table class="price-table"><thead><tr><th>Currency</th><th>Exalted</th><th>Chaos</th><th>Divine</th><th>Mejor precio</th></tr></thead><tbody id="craft-prices"></tbody></table></div>
 <p class="muted">Watermarks en Exalted: referencia de mercado del 16/12/2026 a las 07:00 CET, <a href="https://poe2mt.com/economy/conquerorsofwraeclast/currency" target="_blank" rel="noopener">PoE2 MultiTool</a>. No se utilizan hasta que introduzcas tus precios.</p>
 <p class="muted" id="market-status"></p>
 </section>
 </main></body></html>
+

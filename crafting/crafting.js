@@ -1,5 +1,5 @@
-import { MARKET_KEY, currencies, names, loadMarket, saveMarket, directRates, money, fmt } from '../currency/market.js';
-import { el, make, numberInput, fundingSelect, mountPrices } from '../currency/market-ui.js?v=2';
+import { MARKET_KEY, currencies, names, loadMarket, saveMarket, directRates, money, fmt } from '../currency/market.js?v=4';
+import { el, make, numberInput, fundingSelect, mountPrices, mountMarketRefresh } from '../currency/market-ui.js?v=3';
 import { CRAFT_KEY, methods, loadCraft, saveCraft, evaluateMethod } from './crafting-model.js';
 
 let market = loadMarket();
@@ -40,7 +40,10 @@ const poolExample = {
   }
 };
 const rows = new Map();
-const update = patch => { market = saveMarket(patch); render(); };
+const update = patch => {
+  if ((patch.rates || patch.prices) && !patch.quote && market.quote) patch.quote = { ...market.quote, edited: true };
+  market = saveMarket(patch); render();
+};
 const changeCraft = () => { saveCraft(craft); render(); };
 el('target-label').value = craft.label;
 el('target-label').oninput = () => { craft.label = el('target-label').value; saveCraft(craft); };
@@ -50,6 +53,9 @@ fundingSelect(el('funding'), market, funding => update({ funding }));
 const prices = mountPrices(el('craft-prices'), () => market, (id, index, value) => {
   const quotes = [...market.prices[id]]; quotes[index] = value;
   update({ prices: { ...market.prices, [id]: quotes } });
+});
+const feed = mountMarketRefresh(() => market, patch => {
+  update(patch); prices.refresh(true);
 });
 for (const method of methods) {
   const tr = make('tr');
@@ -79,6 +85,7 @@ for (const method of methods) {
 const chance = p => p === null ? '—' : p * 100 < 0.0001 ? (p * 100).toExponential(2) + '%' : fmt(p * 100, 4) + '%';
 const num = n => n === null ? '—' : fmt(n, 2);
 function render() {
+  feed.refresh();
   prices.refresh();
   el('market-status').textContent = directRates(market.rates)
     ? 'Se usan los ratios guardados y el precio de compra más bajo en ' + names[market.funding] + '.'
@@ -131,3 +138,4 @@ window.addEventListener('storage', event => {
   render();
 });
 render();
+

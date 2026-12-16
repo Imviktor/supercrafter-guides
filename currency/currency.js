@@ -1,9 +1,10 @@
-import { MARKET_KEY, names, rateLabels, loadMarket, saveMarket, directRates, validPositive, fmt } from './market.js';
-import { el, make, numberInput, fundingSelect, mountPrices } from './market-ui.js?v=2';
+import { MARKET_KEY, names, rateLabels, loadMarket, saveMarket, directRates, validPositive, fmt } from './market.js?v=4';
+import { el, make, numberInput, fundingSelect, mountPrices, mountMarketRefresh } from './market-ui.js?v=3';
 
 let state = loadMarket();
 const rateInputs = [], offerInputs = [], outputs = [];
 function update(patch) {
+  if ((patch.rates || patch.prices) && !patch.quote && state.quote) patch.quote = { ...state.quote, edited: true };
   state = saveMarket(patch);
   calculate();
 }
@@ -33,7 +34,13 @@ const prices = mountPrices(el('craft-prices'), () => state, (id, index, value) =
   const quotes = [...state.prices[id]]; quotes[index] = value;
   update({ prices: { ...state.prices, [id]: quotes } });
 });
+const feed = mountMarketRefresh(() => state, patch => {
+  update(patch);
+  rateInputs.forEach((input, i) => { input.value = state.rates[i]; });
+  prices.refresh(true);
+});
 function calculate() {
+  feed.refresh();
   const conversion = directRates(state.rates), result = el('result');
   result.replaceChildren();
   outputs.forEach(o => o.textContent = '');
@@ -66,3 +73,4 @@ window.addEventListener('storage', event => {
   calculate();
 });
 calculate();
+

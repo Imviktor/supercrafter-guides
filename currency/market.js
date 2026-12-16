@@ -38,7 +38,13 @@ export function normalizeMarket(saved) {
     funding: [0, 1, 2].includes(values.funding) ? values.funding : defaults.funding,
     offers: Array.isArray(values.offers) && values.offers.length === 3 && values.offers.every(x => Array.isArray(x) && x.length === 2)
       ? values.offers.map(x => [...x]) : defaults.offers.map(x => [...x]),
-    prices
+    prices,
+    quote: values.quote?.source === 'PoE2Scout' && typeof values.quote.league === 'string' &&
+      Number.isFinite(Date.parse(values.quote.asOf))
+      ? { source: values.quote.source, league: values.quote.league, asOf: values.quote.asOf,
+          missing: Array.isArray(values.quote.missing) ? values.quote.missing.filter(id => currencies.some(c => c.id === id)) : [],
+          edited: values.quote.edited === true }
+      : null
   };
 }
 export function loadMarket(storage = globalThis.localStorage) {

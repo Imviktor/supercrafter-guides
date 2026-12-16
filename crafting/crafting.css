@@ -8,3 +8,5 @@
 input[aria-invalid=true]{border-color:#e6a180}.best-method{display:grid;gap:3px;padding:12px 14px;margin:6px 0 12px;border:1px solid #536a54;border-radius:7px;background:#111b15}.best-method strong{font-size:20px}.best-method span{font-size:12px}
 .craft-details{margin-top:12px}.craft-details summary{cursor:pointer;color:var(--green)}
 @media(max-width:600px){.target-grid{grid-template-columns:1fr}}
+
+.market-refresh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 6px}.market-refresh button{min-height:36px}.market-refresh button:disabled{opacity:.65;cursor:wait}.market-refresh span{font-size:13px}
