@@ -10,3 +10,22 @@ input[aria-invalid=true]{border-color:#e6a180}.best-method{display:grid;gap:3px;
 @media(max-width:600px){.target-grid{grid-template-columns:1fr}}
 
 .market-refresh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 6px}.market-refresh button{min-height:36px}.market-refresh button:disabled{opacity:.65;cursor:wait}.market-refresh span{font-size:13px}
+
+/* Ranked results: explicit positions, colour and tabular costs. */
+.best-method h3{margin:0 0 7px;font-size:16px;color:#e7eee8}
+.rank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rank-card{display:flex;flex-direction:column;min-width:0;padding:14px;border:1px solid #536a54;border-radius:7px;background:#1a2a1e;gap:3px}
+.rank-card.rank-1{border-color:#b7df8a;background:#233927}
+.rank-card.rank-2{border-color:#d6b77c;background:#302a20}
+.rank-card h4{margin:4px 0 0;font-size:16px;color:#e7eee8}
+.rank-label{font-size:12px;font-weight:750;color:#b7df8a}
+.rank-2 .rank-label{color:#e6c087}
+.rank-card strong.rank-cost{font-size:26px;font-variant-numeric:tabular-nums;line-height:1.15}
+.rank-1 .rank-cost{color:#b7df8a}.rank-2 .rank-cost{color:#e6c087}
+.rank-metrics{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px;padding-top:8px;border-top:1px solid #536a54}
+.rank-metric{display:flex;flex-direction:column;gap:2px}.rank-metric b{font-size:13px;font-variant-numeric:tabular-nums}
+.rank-saving{margin:6px 0;color:#b7df8a;font-weight:700}
+.method-rank:not(:empty){display:inline-block;margin-right:6px;padding:1px 5px;border-radius:3px;background:#b7df8a;color:#142018;font-size:11px;font-weight:800}
+.method-table .runner-up{background:#302a20}.method-table .runner-up .method-rank:not(:empty){background:#e6c087}
+.method-table .runner-up td:nth-last-child(3){color:#e6c087;font-weight:750}
+@media(max-width:600px){.rank-grid{grid-template-columns:1fr}}

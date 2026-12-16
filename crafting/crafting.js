@@ -1,6 +1,6 @@
 import { MARKET_KEY, currencies, names, loadMarket, saveMarket, directRates, money, fmt } from '../currency/market.js?v=4';
 import { el, make, numberInput, fundingSelect, mountPrices, mountMarketRefresh } from '../currency/market-ui.js?v=3';
-import { CRAFT_KEY, methods, loadCraft, saveCraft, evaluateMethod } from './crafting-model.js';
+import { CRAFT_KEY, methods, loadCraft, saveCraft, evaluateMethod, rankMethods } from './crafting-model.js?v=2';
 
 let market = loadMarket();
 let craft = loadCraft();
@@ -78,8 +78,10 @@ for (const method of methods) {
     tr.append(td); return td;
   });
   const note = make('small', undefined, 'method-note');
+  const rank = make('span', undefined, 'method-rank');
+  name.prepend(rank);
   name.append(note);
-  rows.set(method.id, { tr, fields, outs, note });
+  rows.set(method.id, { tr, fields, outs, note, rank });
   el('methods').append(tr);
 }
 const chance = p => p === null ? '—' : p * 100 < 0.0001 ? (p * 100).toExponential(2) + '%' : fmt(p * 100, 4) + '%';
@@ -91,13 +93,16 @@ function render() {
     ? 'Se usan los ratios guardados y el precio de compra más bajo en ' + names[market.funding] + '.'
     : 'Ratios no válidos. Corrígelos en Currency Comparator.';
   const results = methods.map(method => ({ method, ...evaluateMethod(method, craft.target, craft.rows[method.id], market) }));
-  const comparable = results.filter(r => r.expected !== null);
-  const best = Math.min(...comparable.map(r => r.expected));
-  const winners = comparable.filter(r => Math.abs(r.expected - best) <= Math.max(r.expected, best) * 1e-10);
-  const isWinner = id => winners.some(r => r.method.id === id);
+  const comparable = rankMethods(results);
+  const top = comparable.slice(0, 2);
+  const sameCost = (a, b) => Math.abs(a - b) <= Math.max(a, b) * 1e-10;
+  const rankOf = index => index === 1 && sameCost(top[0].expected, top[1].expected) ? 1 : index + 1;
   for (const result of results) {
-    const { tr, outs, note, fields } = rows.get(result.method.id);
-    tr.classList.toggle('winner', isWinner(result.method.id));
+    const { tr, outs, note, fields, rank } = rows.get(result.method.id);
+    const position = top.findIndex(r => r.method.id === result.method.id);
+    tr.classList.toggle('winner', position === 0);
+    tr.classList.toggle('runner-up', position === 1);
+    rank.textContent = position < 0 ? '' : rankOf(position) + 'º';
     const alternative = Math.min(...comparable.filter(r => r.method.id !== result.method.id).map(r => r.expected));
     const breakEven = result.probability === null || !Number.isFinite(alternative) ? null : alternative * result.probability;
     const cells = [
@@ -118,13 +123,40 @@ function render() {
   }
   const summary = el('best-method');
   summary.replaceChildren();
-  if (!winners.length) {
-    summary.textContent = 'Introduce los pesos y precios para comparar métodos.';
+  if (!top.length) {
+    summary.append(make('h3', 'Top 2 · Menor coste medio'));
+    summary.append(make('p', 'Introduce el peso objetivo, el pool de cada método y sus precios para ver los resultados.', 'muted'));
     return;
   }
-  summary.append(make('span', comparable.length === 1 ? 'Método calculado' : 'Menor coste medio', 'muted'));
-  summary.append(make('strong', winners.map(r => r.method.label).join(' / ') + ' · ' + money(best, market.funding)));
-  summary.append(make('span', comparable.length + ' de ' + methods.length + ' métodos calculables. Los que no tienen peso o precio válido quedan fuera.', 'muted'));
+  summary.append(make('h3', 'Top 2 · Menor coste medio'));
+  const grid = make('div', undefined, 'rank-grid');
+  top.forEach((result, index) => {
+    const card = make('article', undefined, 'rank-card rank-' + (index + 1));
+    card.append(make('div', rankOf(index) + 'º · ' + (index === 0 ? 'Menor coste' : rankOf(index) === 1 ? 'Empate' : 'Segunda mejor opción'), 'rank-label'));
+    card.append(make('h4', result.method.label));
+    card.append(make('strong', money(result.expected, market.funding), 'rank-cost'));
+    card.append(make('span', 'Coste medio para conseguir el modificador', 'muted'));
+    const metrics = make('div', undefined, 'rank-metrics');
+    for (const [label, value] of [
+      ['Probabilidad', chance(result.probability)],
+      ['Intentos medios', num(result.attempts)],
+      ['Presupuesto al 90%', money(result.budget90, market.funding)]
+    ]) {
+      const item = make('div', undefined, 'rank-metric');
+      item.append(make('span', label, 'muted'), make('b', value));
+      metrics.append(item);
+    }
+    card.append(metrics);
+    grid.append(card);
+  });
+  summary.append(grid);
+  if (top.length === 2 && top[0].expected > 0) {
+    const delta = top[1].expected - top[0].expected;
+    summary.append(make('p', sameCost(top[0].expected, top[1].expected) ? 'Las dos opciones tienen el mismo coste medio.' :
+      'La primera opción ahorra ' + money(delta, market.funding) + ' (' + fmt(delta / top[1].expected * 100, 2) + '%) frente a la segunda.', 'rank-saving'));
+  }
+  summary.append(make('span', comparable.length + ' de ' + methods.length + ' métodos calculables. ' +
+    (top.length === 1 ? 'Faltan datos válidos para una segunda opción.' : 'Los métodos sin peso o precio válido quedan fuera.'), 'muted'));
 }
 window.addEventListener('storage', event => {
   if (event.key === MARKET_KEY || event.key === null) {

@@ -58,3 +58,9 @@ export function evaluateMethod(method, target, row, market) {
     invalidOmen: !Number.isFinite(omen) || omen < 0
   };
 }
+
+// Stable ordering also keeps tied methods in their original display order.
+export function rankMethods(results) {
+  return results.filter(r => Number.isFinite(r.expected) && r.expected >= 0)
+    .sort((a, b) => a.expected - b.expected);
+}

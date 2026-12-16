@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeMarket, loadMarket, saveMarket, cheapestPrice, directRates, MARKET_KEY } from '../currency/market.js';
-import { methods, evaluateMethod, loadCraft, saveCraft } from '../crafting/crafting-model.js';
+import { methods, evaluateMethod, loadCraft, saveCraft, rankMethods } from '../crafting/crafting-model.js';
 const mem = () => { const data = new Map(); return { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }; };
 const base = () => normalizeMarket({ rates: [5, 6, 100, 120, 20, 21], funding: 0 });
 const model = (id, target, row, market) => evaluateMethod(methods.find(m => m.id === id), target, { pool: '', factor: '100', omen: '0', ...row }, market);
@@ -56,4 +56,18 @@ test('manual draft persists without any catalogue', () => {
   const storage=mem(), draft=loadCraft(storage); draft.target='100'; draft.rows.chaos.pool='3000'; draft.label='+3 skills';
   saveCraft(draft,storage);
   assert.deepEqual(loadCraft(storage),draft);
+});
+
+test('ranking selects two cheapest calculable methods and excludes incomplete rows', () => {
+  const values = [
+    {method:{id:'invalid'},expected:null},
+    {method:{id:'expensive'},expected:500},
+    {method:{id:'second'},expected:250},
+    {method:{id:'best'},expected:125},
+    {method:{id:'infinite'},expected:Infinity}
+  ];
+  assert.deepEqual(rankMethods(values).slice(0,2).map(r=>r.method.id),['best','second']);
+  assert.equal(values[0].method.id,'invalid');
+  assert.deepEqual(rankMethods([{expected:null}]),[]);
+  assert.deepEqual(rankMethods([{expected:10,id:1},{expected:10,id:2}]).map(r=>r.id),[1,2]);
 });
