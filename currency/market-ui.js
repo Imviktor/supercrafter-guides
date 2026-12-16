@@ -1,5 +1,8 @@
 import { currencies, names, cheapestPrice, money, directRates } from './market.js';
 
+// Market snapshot (Ex per unit), 16 Dec 2026 06:00 UTC, PoE2 MultiTool.
+// Hints only: do not populate market state or participate in calculations.
+const priceExampleEx = { annul: 28.5, augmentation: 0.14, greaterAug: 0.67, perfectAug: 31, chaos: 5.7, greaterChaos: 16, perfectChaos: 87.5, perfectTransmutation: 15 };
 export const el = id => document.getElementById(id);
 export function make(tag, text, className) {
   const e = document.createElement(tag);
@@ -35,7 +38,7 @@ export function mountPrices(body, getMarket, onChange) {
     const fields = getMarket().prices[currency.id].map((value, i) => {
       const td = make('td');
       const input = numberInput(value, v => onChange(currency.id, i, v),
-        currency.name + ' · precio unitario en ' + names[i], { placeholder: '—' });
+        currency.name + ' · precio unitario en ' + names[i], { placeholder: i === 0 && priceExampleEx[currency.id] !== undefined ? String(priceExampleEx[currency.id]) : '—' });
       td.append(input); tr.append(td); return input;
     });
     inputs.set(currency.id, fields);

@@ -1,5 +1,5 @@
 import { MARKET_KEY, names, rateLabels, loadMarket, saveMarket, directRates, validPositive, fmt } from './market.js';
-import { el, make, numberInput, fundingSelect, mountPrices } from './market-ui.js';
+import { el, make, numberInput, fundingSelect, mountPrices } from './market-ui.js?v=2';
 
 let state = loadMarket();
 const rateInputs = [], offerInputs = [], outputs = [];

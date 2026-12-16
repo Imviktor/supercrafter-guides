@@ -1,10 +1,44 @@
 import { MARKET_KEY, currencies, names, loadMarket, saveMarket, directRates, money, fmt } from '../currency/market.js';
-import { el, make, numberInput, fundingSelect, mountPrices } from '../currency/market-ui.js';
+import { el, make, numberInput, fundingSelect, mountPrices } from '../currency/market-ui.js?v=2';
 import { CRAFT_KEY, methods, loadCraft, saveCraft, evaluateMethod } from './crafting-model.js';
 
 let market = loadMarket();
 let craft = loadCraft();
 const labelName = id => currencies.find(c => c.id === id)?.name ?? id;
+// Static placeholders only. Known-weight suffix pool for an ordinary amulet ilvl 75.
+// LazyPoe2 PoE2 1.0.0.4.3, 2026-12-16; unknown weights are excluded.
+const poolExample = {
+  "perfectAug": {
+    "min": 70,
+    "weight": 8450,
+    "unknown": 1
+  },
+  "greaterAug": {
+    "min": 44,
+    "weight": 36700,
+    "unknown": 4
+  },
+  "augmentation": {
+    "min": 0,
+    "weight": 89800,
+    "unknown": 9
+  },
+  "chaos": {
+    "min": 0,
+    "weight": 89800,
+    "unknown": 9
+  },
+  "greaterChaos": {
+    "min": 35,
+    "weight": 44500,
+    "unknown": 6
+  },
+  "perfectChaos": {
+    "min": 50,
+    "weight": 27650,
+    "unknown": 4
+  }
+};
 const rows = new Map();
 const update = patch => { market = saveMarket(patch); render(); };
 const changeCraft = () => { saveCraft(craft); render(); };
@@ -26,7 +60,11 @@ for (const method of methods) {
     const label = ['Peso total elegible', 'Tirada válida (%)', 'Omens por intento'][i];
     const input = numberInput(craft.rows[method.id][field], value => {
       craft.rows[method.id][field] = value; changeCraft();
-    }, method.label + ' · ' + label, i === 1 ? { max: 100 } : {});
+    }, method.label + ' · ' + label, i === 0 ? { placeholder: String(poolExample[method.id].weight) } : i === 1 ? { max: 100 } : {});
+    if (i === 0) {
+      const hint = poolExample[method.id];
+      input.title = 'Amulet ilvl 75, sufijos, nivel mínimo ' + hint.min + ': suma conocida; faltan ' + hint.unknown + ' pesos.';
+    }
     td.append(input); tr.append(td); return input;
   });
   const outs = Array.from({ length: 6 }, () => {
