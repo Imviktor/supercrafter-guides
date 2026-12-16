@@ -1,0 +1,10 @@
+.section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.section-heading h2{margin:0;color:#e7eee8}
+.target-grid{display:grid;grid-template-columns:minmax(210px,2fr) minmax(150px,1fr);gap:12px;max-width:740px}
+.target-grid label{display:grid;gap:5px}.target-grid input{width:100%;min-width:0}
+.price-table{min-width:670px;table-layout:auto}.price-table th,.price-table td{width:auto!important}
+.price-table th:first-child{min-width:182px}.price-table input{width:100%;min-width:70px;max-width:150px}.price-table td:last-child{min-width:170px}.price-table th[scope=row]{color:#e7eee8;font-weight:500}.price-best{color:var(--green)}
+.method-table{min-width:1130px;table-layout:auto}.method-table th,.method-table td{width:auto!important;vertical-align:middle}.method-table th:first-child{min-width:150px}.method-table td:not(:first-child){font-variant-numeric:tabular-nums}.method-table input{width:100%;min-width:65px;max-width:94px}.method-table th[scope=row]{color:#e7eee8;font-weight:600}.method-table .winner{background:#243a29}.method-table .winner td:nth-last-child(3){color:var(--green);font-weight:750}.method-note,.cycle-recipe{display:block;color:var(--muted);font-size:11px;font-weight:400;line-height:1.35}.method-note:not(:empty){color:#e6c087;margin-top:3px}
+input[aria-invalid=true]{border-color:#e6a180}.best-method{display:grid;gap:3px;padding:12px 14px;margin:6px 0 12px;border:1px solid #536a54;border-radius:7px;background:#111b15}.best-method strong{font-size:20px}.best-method span{font-size:12px}
+.craft-details{margin-top:12px}.craft-details summary{cursor:pointer;color:var(--green)}
+@media(max-width:600px){.target-grid{grid-template-columns:1fr}}
