@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crafting Comparator | SuperCrafter</title><link rel="stylesheet" href="../trade/trade.css?v=5"><link rel="stylesheet" href="crafting.css?v=3"><script type="module" src="crafting.js?v=4"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crafting Comparator | SuperCrafter</title><link rel="stylesheet" href="../trade/trade.css?v=5"><link rel="stylesheet" href="crafting.css?v=3"><script type="module" src="crafting.js?v=5"></script></head>
 <body>
 <aside><div class="brand">SUPERCRAFTER / GUIDES</div><h3>Builds</h3><a href="../index.html">Poison Pathfinder</a><h3>Tools</h3><a href="../index.html#compare">Bow Comparator</a><a href="../currency/index.html">Currency Comparator</a><div class="nav-group">Trade &amp; Crafting</div><a href="../trade/rings.html">Rings</a><a class="current" aria-current="page" href="index.html">Crafting Comparator</a></aside>
 <main>
@@ -13,9 +13,9 @@
 </section>
 <section class="tile currency-section" id="comparison">
 <div class="section-heading"><h2>Crafting Methods</h2><a href="../currency/index.html#currency-prices">Exchange rates &amp; prices ↗</a></div>
-<div id="best-method" class="best-method" role="status" aria-live="polite">Top 2 · Menor coste medio</div>
-<div class="scroll"><table class="method-table"><thead><tr><th>Método</th><th>Peso total elegible</th><th title="Probabilidad de que el intento produzca una tirada del conjunto indicado">Tirada válida (%)</th><th>Omens / intento</th><th>Prob.</th><th>Coste / intento</th><th>Intentos medios</th><th>Coste medio</th><th>Presupuesto al 90%</th><th title="Coste por ciclo que igualaría el coste medio de la mejor alternativa">Coste de equilibrio / intento</th></tr></thead><tbody id="methods"></tbody></table></div>
-<p class="muted">La tirada válida es 100% si el método garantiza una tirada del pool elegido. Redúcela si, por ejemplo, también puede generar el otro tipo de afijo. No incluye pérdida de afijos, reposición de bases ni reventa de resultados secundarios.</p>
+<div id="best-method" class="best-method" role="status" aria-live="polite">Top 2 · Menor coste medio en Chaos Orb</div>
+<div class="scroll"><table class="method-table"><thead><tr><th>Método</th><th>Peso total elegible</th><th title="Probabilidad de que el intento produzca una tirada del conjunto indicado">Tirada válida (%)</th><th>Omens / intento</th><th>Prob.</th><th>Coste / intento (C)</th><th>Intentos medios</th><th>Coste medio (C)</th><th>Presupuesto al 90% (C)</th><th title="Coste por ciclo que igualaría el coste medio de la mejor alternativa">Coste de equilibrio / intento (C)</th></tr></thead><tbody id="methods"></tbody></table></div>
+<p class="muted">Todos los costes se muestran en Chaos Orb (C). La tirada válida es 100% si el método garantiza una tirada del pool elegido. Redúcela si, por ejemplo, también puede generar el otro tipo de afijo. No incluye pérdida de afijos, reposición de bases ni reventa de resultados secundarios.</p>
 <details class="craft-details"><summary>Fórmulas y supuestos</summary><p>Probabilidad = peso objetivo / peso elegible × probabilidad de tirada válida. Intentos medios = 1 / probabilidad. El presupuesto al 90% estima el coste de los intentos necesarios para tener, al menos, un 90% de probabilidad de acertar una vez. El coste de equilibrio por intento es el coste máximo del ciclo que igualaría el coste medio de la mejor alternativa calculable.</p><p>Se presupone que los intentos son independientes y que las condiciones de crafting se mantienen. Annul + Aug contabiliza ambos orbes en cada ciclo, incluso el primero. Los omens consumidos se añaden al coste de cada ciclo. No es un simulador de transiciones de estado.</p></details>
 </section>
 <section class="tile currency-section" id="currency-prices">
@@ -23,7 +23,7 @@
 <p class="muted">Precios por unidad compartidos con Currency Comparator. Las casillas vacías significan precio desconocido.</p>
 <div class="market-refresh"><button type="button" class="primary" id="refresh-prices">Actualizar precios</button><span class="muted" id="feed-status" role="status" aria-live="polite"></span></div>
 <p class="muted">Importa la última referencia por hora de <a href="https://poe2scout.com/" target="_blank" rel="noopener">PoE2Scout</a> en Exalted y reemplaza los precios disponibles y ratios de referencia. No son ofertas en directo ni ratios de compra/venta separados; los campos siguen siendo editables. El Omen se mantiene manual.</p>
-<div class="scroll"><table class="price-table"><thead><tr><th>Currency</th><th>Exalted</th><th>Chaos</th><th>Divine</th><th>Mejor precio</th></tr></thead><tbody id="craft-prices"></tbody></table></div>
+<div class="scroll"><table class="price-table"><thead><tr><th>Currency</th><th>Exalted</th><th>Chaos</th><th>Divine</th><th>Mejor precio (C)</th></tr></thead><tbody id="craft-prices"></tbody></table></div>
 <p class="muted">Watermarks en Exalted: referencia de mercado del 16/12/2026 a las 07:00 CET, <a href="https://poe2mt.com/economy/conquerorsofwraeclast/currency" target="_blank" rel="noopener">PoE2 MultiTool</a>. No se utilizan hasta que introduzcas tus precios.</p>
 <p class="muted" id="market-status"></p>
 </section>

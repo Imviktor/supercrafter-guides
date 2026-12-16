@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeMarket, loadMarket, saveMarket, cheapestPrice, directRates, MARKET_KEY } from '../currency/market.js';
-import { methods, evaluateMethod, loadCraft, saveCraft, rankMethods } from '../crafting/crafting-model.js';
+import { methods, evaluateMethod, loadCraft, saveCraft, rankMethods, chaosEquivalent } from '../crafting/crafting-model.js';
 const mem = () => { const data = new Map(); return { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }; };
 const base = () => normalizeMarket({ rates: [5, 6, 100, 120, 20, 21], funding: 0 });
 const model = (id, target, row, market) => evaluateMethod(methods.find(m => m.id === id), target, { pool: '', factor: '100', omen: '0', ...row }, market);
@@ -70,4 +70,14 @@ test('ranking selects two cheapest calculable methods and excludes incomplete ro
   assert.equal(values[0].method.id,'invalid');
   assert.deepEqual(rankMethods([{expected:null}]),[]);
   assert.deepEqual(rankMethods([{expected:10,id:1},{expected:10,id:2}]).map(r=>r.id),[1,2]);
+});
+
+test('Chaos normalization uses the directional rate without changing funding or ranking', () => {
+  const market = base();
+  assert.equal(chaosEquivalent(120, {...market,funding:0}),20);
+  assert.equal(chaosEquivalent(120, {...market,funding:1}),120);
+  assert.equal(chaosEquivalent(2, {...market,funding:2}),40);
+  assert.equal(chaosEquivalent(null, market),null);
+  assert.equal(chaosEquivalent(2, {...market,rates:[0,6,100,120,20,21]}),null);
+  assert.equal(market.funding,0);
 });

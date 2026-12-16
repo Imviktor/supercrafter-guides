@@ -1,4 +1,4 @@
-import { validPositive, cheapestPrice } from '../currency/market.js';
+import { validPositive, cheapestPrice, directRates } from '../currency/market.js';
 // These are repeatable cost models, not simulations of in-game item states.
 // Omen usage is optional and is charged only when the user enters a quantity.
 export const methods = [
@@ -63,4 +63,13 @@ export function evaluateMethod(method, target, row, market) {
 export function rankMethods(results) {
   return results.filter(r => Number.isFinite(r.expected) && r.expected >= 0)
     .sort((a, b) => a.expected - b.expected);
+}
+
+// Normalize the calculated funding-currency cost for presentation only.
+// The Chaos -> funding rate expresses the equivalent cost in Chaos Orbs.
+export function chaosEquivalent(cost, market) {
+  if (!Number.isFinite(cost)) return null;
+  const rate = directRates(market.rates)?.[1]?.[market.funding];
+  const equivalent = cost * rate;
+  return Number.isFinite(equivalent) ? equivalent : null;
 }

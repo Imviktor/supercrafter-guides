@@ -1,10 +1,11 @@
 import { MARKET_KEY, currencies, names, loadMarket, saveMarket, directRates, money, fmt } from '../currency/market.js?v=4';
-import { el, make, numberInput, fundingSelect, mountPrices, mountMarketRefresh } from '../currency/market-ui.js?v=3';
-import { CRAFT_KEY, methods, loadCraft, saveCraft, evaluateMethod, rankMethods } from './crafting-model.js?v=2';
+import { el, make, numberInput, fundingSelect, mountPrices, mountMarketRefresh } from '../currency/market-ui.js?v=4';
+import { CRAFT_KEY, methods, loadCraft, saveCraft, evaluateMethod, rankMethods, chaosEquivalent } from './crafting-model.js?v=3';
 
 let market = loadMarket();
 let craft = loadCraft();
 const labelName = id => currencies.find(c => c.id === id)?.name ?? id;
+const chaosMoney = (cost, state = market) => money(chaosEquivalent(cost, state), 1);
 // Static placeholders only. Known-weight suffix pool for an ordinary amulet ilvl 75.
 // LazyPoe2 PoE2 1.0.0.4.3, 2026-12-16; unknown weights are excluded.
 const poolExample = {
@@ -53,7 +54,7 @@ fundingSelect(el('funding'), market, funding => update({ funding }));
 const prices = mountPrices(el('craft-prices'), () => market, (id, index, value) => {
   const quotes = [...market.prices[id]]; quotes[index] = value;
   update({ prices: { ...market.prices, [id]: quotes } });
-});
+}, chaosMoney);
 const feed = mountMarketRefresh(() => market, patch => {
   update(patch); prices.refresh(true);
 });
@@ -90,7 +91,7 @@ function render() {
   feed.refresh();
   prices.refresh();
   el('market-status').textContent = directRates(market.rates)
-    ? 'Se usan los ratios guardados y el precio de compra más bajo en ' + names[market.funding] + '.'
+    ? 'Los costes se calculan con tu moneda disponible (' + names[market.funding] + ') y se muestran en Chaos Orb (C).'
     : 'Ratios no válidos. Corrígelos en Currency Comparator.';
   const results = methods.map(method => ({ method, ...evaluateMethod(method, craft.target, craft.rows[method.id], market) }));
   const comparable = rankMethods(results);
@@ -106,9 +107,9 @@ function render() {
     const alternative = Math.min(...comparable.filter(r => r.method.id !== result.method.id).map(r => r.expected));
     const breakEven = result.probability === null || !Number.isFinite(alternative) ? null : alternative * result.probability;
     const cells = [
-      chance(result.probability), money(result.cost, market.funding), num(result.attempts),
-      money(result.expected, market.funding), result.budget90 === null ? '—' : money(result.budget90, market.funding) + ' · ' + num(result.attempts90) + ' intentos',
-      money(breakEven, market.funding)
+      chance(result.probability), chaosMoney(result.cost), num(result.attempts),
+      chaosMoney(result.expected), result.budget90 === null ? '—' : chaosMoney(result.budget90) + ' · ' + num(result.attempts90) + ' intentos',
+      chaosMoney(breakEven)
     ];
     outs.forEach((td, i) => td.textContent = cells[i]);
     fields[0].setAttribute('aria-invalid', String(result.invalidPool));
@@ -124,23 +125,23 @@ function render() {
   const summary = el('best-method');
   summary.replaceChildren();
   if (!top.length) {
-    summary.append(make('h3', 'Top 2 · Menor coste medio'));
+    summary.append(make('h3', 'Top 2 · Menor coste medio en Chaos Orb'));
     summary.append(make('p', 'Introduce el peso objetivo, el pool de cada método y sus precios para ver los resultados.', 'muted'));
     return;
   }
-  summary.append(make('h3', 'Top 2 · Menor coste medio'));
+  summary.append(make('h3', 'Top 2 · Menor coste medio en Chaos Orb'));
   const grid = make('div', undefined, 'rank-grid');
   top.forEach((result, index) => {
     const card = make('article', undefined, 'rank-card rank-' + (index + 1));
     card.append(make('div', rankOf(index) + 'º · ' + (index === 0 ? 'Menor coste' : rankOf(index) === 1 ? 'Empate' : 'Segunda mejor opción'), 'rank-label'));
     card.append(make('h4', result.method.label));
-    card.append(make('strong', money(result.expected, market.funding), 'rank-cost'));
+    card.append(make('strong', chaosMoney(result.expected), 'rank-cost'));
     card.append(make('span', 'Coste medio para conseguir el modificador', 'muted'));
     const metrics = make('div', undefined, 'rank-metrics');
     for (const [label, value] of [
       ['Probabilidad', chance(result.probability)],
       ['Intentos medios', num(result.attempts)],
-      ['Presupuesto al 90%', money(result.budget90, market.funding)]
+      ['Presupuesto al 90%', chaosMoney(result.budget90)]
     ]) {
       const item = make('div', undefined, 'rank-metric');
       item.append(make('span', label, 'muted'), make('b', value));
@@ -153,7 +154,7 @@ function render() {
   if (top.length === 2 && top[0].expected > 0) {
     const delta = top[1].expected - top[0].expected;
     summary.append(make('p', sameCost(top[0].expected, top[1].expected) ? 'Las dos opciones tienen el mismo coste medio.' :
-      'La primera opción ahorra ' + money(delta, market.funding) + ' (' + fmt(delta / top[1].expected * 100, 2) + '%) frente a la segunda.', 'rank-saving'));
+      'La primera opción ahorra ' + chaosMoney(delta) + ' (' + fmt(delta / top[1].expected * 100, 2) + '%) frente a la segunda.', 'rank-saving'));
   }
   summary.append(make('span', comparable.length + ' de ' + methods.length + ' métodos calculables. ' +
     (top.length === 1 ? 'Faltan datos válidos para una segunda opción.' : 'Los métodos sin peso o precio válido quedan fuera.'), 'muted'));

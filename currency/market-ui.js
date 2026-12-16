@@ -29,7 +29,7 @@ export function fundingSelect(select, state, onChange) {
   select.onchange = () => onChange(select.selectedIndex);
 }
 // Both pages use exactly these persisted price quotes, not separate copies.
-export function mountPrices(body, getMarket, onChange) {
+export function mountPrices(body, getMarket, onChange, formatCost = (cost, market) => money(cost, market.funding)) {
   const outputs = new Map(), inputs = new Map();
   for (const currency of currencies) {
     const tr = make('tr');
@@ -55,7 +55,7 @@ export function mountPrices(body, getMarket, onChange) {
         const price = cheapestPrice(market.prices[id], market.rates, market.funding);
         const output = outputs.get(id);
         output.textContent = price
-          ? money(price.cost, market.funding) + ' · comprar en ' + price.sources.map(i => names[i]).join(' / ')
+          ? formatCost(price.cost, market) + ' · comprar en ' + price.sources.map(i => names[i]).join(' / ')
           : directRates(market.rates) ? 'Sin precio' : 'Ratios no válidos';
       }
     }
