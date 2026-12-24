@@ -2,16 +2,16 @@
   "version": 1,
   "source": "PoE2Scout",
   "league": "Conquerors of Wraeclast",
-  "asOf": "2026-12-24T09:00:00.000Z",
-  "divineEx": 289.48016,
+  "asOf": "2026-12-24T16:00:00.000Z",
+  "divineEx": 342.72357,
   "pricesEx": {
-    "annul": 122.21115,
-    "augmentation": 0.24255979,
-    "greaterAug": 0.4705052,
-    "perfectAug": 60.165462,
-    "chaos": 12.25784,
-    "greaterChaos": 36.11193,
-    "perfectChaos": 757.7153,
-    "perfectTransmutation": 18.460016
+    "annul": 134.20137,
+    "augmentation": 0.29432806,
+    "greaterAug": 0.48104507,
+    "perfectAug": 64.84169,
+    "chaos": 13.881515,
+    "greaterChaos": 41.544308,
+    "perfectChaos": 876.0038,
+    "perfectTransmutation": 22.016657
   }
 }
